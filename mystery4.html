@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Netflix and Kill</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav>
+        <a href="index.html">Killer Sudoku</a>
+        <a href="page1.html">Murder Mysteries</a>
+        <a href="page2.html">Rules</a>
+    </nav>
+
+    <div class="container">
+        <div class="section">
+            <h1>Netflix and Kill</h1>
+            <h3>/// Easy 6x6 ...</h3>
+        </div>
+
+        <div class="puzzle-layout">
+            <div class="puzzle-left section">
+                <h2>Clues</h2>
+                <h3>///Accessing Folders</h3> <br>
+
+                <div class="folder-list">
+                    <div class="folder-card">
+                        <p class="folder-tab">Austin</p>
+                        <p class="folder-content">He was <b>beside</b> a <b>shelf.</b></p>
+                    </div>
+
+                    <div class="folder-card">
+                        <p class="folder-tab">Barbra</p>
+                        <p class="folder-content">She was on a <b>blood stain.</b></p>
+                    </div>
+
+                    <div class="folder-card">
+                        <p class="folder-tab">Charlotte</p>
+                        <p class="folder-content">She was the <b>only person</b> sitting in a <b>chair.</b></p>
+                    </div>
+
+                    <div class="folder-card">
+                        <p class="folder-tab">Dean</p>
+                        <p class="folder-content">He was in the <b>Kitchen.</b></p>
+                    </div>
+
+                    <div class="folder-card">
+                        <p class="folder-tab">Enid</p>
+                        <p class="folder-content">She was <b>beside</b> a <b>plant.</b></p>
+                    </div>
+
+                    <div class="folder-card">
+                        <p class="folder-tab">Victim</p>
+                        <p class="folder-content">He was <b>alone with</b> the murderer.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="puzzle-board">
+                <div class="sudoku-wrapper">
+                    <img
+                        src="gridbackground4.png"
+                        id="sudoku-board"
+                        usemap="#sudoku-map"
+                        alt="6 by 6 mystery sudoku board"
+                    >
+
+                    <div class="sudoku-highlight" id="sudoku-highlight"></div>
+                </div>
+            </div>
+
+            <div class="puzzle-right section">
+                <h2>Tools</h2>
+                    <div class="tool-buttons">
+                        <button class="btn tool-button" type="button" data-tool="x">X</button>
+                        <button class="btn tool-button" type="button" data-tool="clear">Clear</button>
+                        <button class="btn tool-button" type="button" data-tool="undo">Undo</button>
+                        <button class="btn tool-button" type="button" data-tool="submit">Submit</button>
+                        <h1 class="submit-result" id="submit-result"></h1>
+                    </div>
+            </div>
+        </div>
+
+        <map name="sudoku-map">
+            <area shape="rect" coords="0,0,100,100" data-index="1">
+            <area shape="rect" coords="100,0,200,100" data-index="2">
+            <area shape="rect" coords="200,0,300,100" data-index="3">
+            <area shape="rect" coords="300,0,400,100" data-index="4">
+            <area shape="rect" coords="400,0,500,100" data-index="5">
+            <area shape="rect" coords="500,0,600,100" data-index="6">
+
+            <area shape="rect" coords="0,100,100,200" data-index="7">
+            <area shape="rect" coords="100,100,200,200" data-index="8">
+            <area shape="rect" coords="200,100,300,200" data-index="9">
+            <area shape="rect" coords="300,100,400,200" data-index="10">
+            <area shape="rect" coords="400,100,500,200" data-index="11">
+            <area shape="rect" coords="500,100,600,200" data-index="12">
+
+            <area shape="rect" coords="0,200,100,300" data-index="13">
+            <area shape="rect" coords="100,200,200,300" data-index="14">
+            <area shape="rect" coords="200,200,300,300" data-index="15">
+            <area shape="rect" coords="300,200,400,300" data-index="16">
+            <area shape="rect" coords="400,200,500,300" data-index="17">
+            <area shape="rect" coords="500,200,600,300" data-index="18">
+
+            <area shape="rect" coords="0,300,100,400" data-index="19">
+            <area shape="rect" coords="100,300,200,400" data-index="20">
+            <area shape="rect" coords="200,300,300,400" data-index="21">
+            <area shape="rect" coords="300,300,400,400" data-index="22">
+            <area shape="rect" coords="400,300,500,400" data-index="23">
+            <area shape="rect" coords="500,300,600,400" data-index="24">
+
+            <area shape="rect" coords="0,400,100,500" data-index="25">
+            <area shape="rect" coords="100,400,200,500" data-index="26">
+            <area shape="rect" coords="200,400,300,500" data-index="27">
+            <area shape="rect" coords="300,400,400,500" data-index="28">
+            <area shape="rect" coords="400,400,500,500" data-index="29">
+            <area shape="rect" coords="500,400,600,500" data-index="30">
+
+            <area shape="rect" coords="0,500,100,600" data-index="31">
+            <area shape="rect" coords="100,500,200,600" data-index="32">
+            <area shape="rect" coords="200,500,300,600" data-index="33">
+            <area shape="rect" coords="300,500,400,600" data-index="34">
+            <area shape="rect" coords="400,500,500,600" data-index="35">
+            <area shape="rect" coords="500,500,600,600" data-index="36">
+        </map>
+
+        <script>
+            const sudokuAreas = document.querySelectorAll('map[name="sudoku-map"] area');
+            const sudokuWrapper = document.querySelector(".sudoku-wrapper");
+            const cellSize = 100;
+
+            function makeSvgUrl(svg) {
+                return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+            }
+
+            function addSvgToCells(svg, cells, className) {
+                const svgUrl = makeSvgUrl(svg);
+
+                cells.forEach(index => {
+                    const cell = document.createElement("div");
+
+                    cell.className = className;
+                    cell.style.cssText = `
+                        position: absolute;
+                        left: ${((index - 1) % 6) * cellSize}px;
+                        top: ${Math.floor((index - 1) / 6) * cellSize}px;
+                        width: ${cellSize}px;
+                        height: ${cellSize}px;
+                        background: url("${svgUrl}") center / 80% 80% no-repeat;
+                        pointer-events: none;
+                        z-index: 1;
+                    `;
+
+                    sudokuWrapper.appendChild(cell);
+                });
+            }
+
+            const bloodSvg = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 94.1 94.43">
+              <defs><style>.cls-1{fill:red;stroke:#000;stroke-miterlimit:10;}</style></defs>
+              <path class="cls-1" d="M1.76,38.98c-6.89,13.11,16.51,13.6,21.02,19.08.11,5.79-.64,13.09,4.67,16.45,2.99,1.8,7.16,2.22,10.71,2.74,4.19.55,8.36,1.17,12.56,1.75,7.32.87,15.88,7.65,21.38,2.78,4.19-3.66,2.96-10.53,6.32-14.54,2.87-3.12,8.28-2.89,11.66-5.39,4.55-3.31,4.24-10.73,1.59-15.24-1.93-3.25-18.26-5.95-21.34-7.71-2.74-1.54-2.87-3.44-1.01-6.08,1.55-2.29,3.88-4.91,4.26-7.54.79-4.83-3.98-8.67-8.12-10.29-5.15-2.08-11.2-1.75-16.83-1.62-8.89.79-15.85-5.63-22.32.03-3.65,3.54-1.52,11.52-.67,16.8-4.09,4.88-19.3.17-23.89,8.78Z"/>
+            </svg>`;
+
+            const tableSvg = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 94.1 94.43">
+              <defs><style>.cls-1{fill:#000073}.cls-1,.cls-2{stroke:#000;stroke-miterlimit:10}.cls-2{fill:blue}</style></defs>
+              <rect class="cls-1" x="17" y="58.19" width="59.23" height="26.72"/>
+              <rect class="cls-2" x="12.75" y="60.23" width="8.51" height="33.7"/>
+              <rect class="cls-2" x="71.98" y="60.23" width="8.51" height="33.7"/>
+              <rect class="cls-2" x="1.94" y="7.29" width="89.36" height="59.23"/>
+            </svg>`;
+
+            const chairSvg = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 94.1 94.43">
+              <defs><style>.cls-1{fill:#000073}.cls-1,.cls-2,.cls-3{stroke:#000;stroke-miterlimit:10}.cls-2{fill:#8200ff}.cls-3{fill:blue}</style></defs>
+              <path class="cls-1" d="M82.45,62.86v13.03c0,6.6-3.4,12-10,12H21.65c-6.6,0-10-5.4-10-12v-13.03c0-6.6,3.4-12,10-12h3.44c-.08-.58-.13-1.18-.13-1.78v-22.25c0-11.22,9.18-20.39,20.39-20.39h3.39c11.22,0,20.39,9.18,20.39,20.39v22.25c0,.6-.05,1.2-.13,1.78h3.44c6.6,0,10,5.4,10,12Z"/>
+              <rect class="cls-3" x="25.33" y="13.46" width="43.44" height="59.23" rx="21.72" ry="21.72"/>
+              <rect class="cls-3" x="25.33" y="48.02" width="43.44" height="33.53" rx="12" ry="12"/>
+              <rect class="cls-2" x="11.65" y="37.8" width="15.68" height="41.36" rx="7.84" ry="7.84"/>
+              <rect class="cls-2" x="66.77" y="37.8" width="15.68" height="41.36" rx="7.84" ry="7.84"/>
+            </svg>`;
+
+            const shelfSvg = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 94.1 94.43">
+              <defs><style>.cls-1{fill:lime}.cls-1,.cls-2,.cls-3,.cls-4,.cls-5{stroke:#000;stroke-miterlimit:10}.cls-2{fill:red}.cls-3{fill:#000073}.cls-4{fill:blue}.cls-5{fill:#f0f}</style></defs>
+              <rect class="cls-4" x="3.77" y="2.48" width="88.17" height="89.36" rx="12" ry="12"/>
+              <rect class="cls-3" x="7.52" y="36.72" width="80.68" height="20.89" rx="2.04" ry="2.04"/>
+              <rect class="cls-3" x="7.52" y="65.55" width="80.68" height="20.89" rx="2.04" ry="2.04"/>
+              <rect class="cls-3" x="7.52" y="7.89" width="80.68" height="20.89" rx="2.04" ry="2.04"/>
+              <rect class="cls-1" x="18.7" y="9.45" width="6.06" height="18.81"/>
+              <rect class="cls-2" x="25.69" y="11.2" width="9.53" height="17.06"/>
+              <rect class="cls-2" x="62.9" y="37.76" width="6.87" height="18.81"/>
+              <rect class="cls-5" x="24.76" y="37.59" width="6.79" height="18.81"/>
+              <rect class="cls-2" x="55.38" y="72.81" width="7.85" height="17.6" transform="translate(-22.08 141.23) rotate(-90.22)"/>
+              <rect class="cls-1" x="36.92" y="39.54" width="5.75" height="17.6" transform="translate(-22.28 40.17) rotate(-43.04)"/>
+              <rect class="cls-5" x="43.09" y="66.59" width="6.87" height="18.81"/>
+              <rect class="cls-1" x="32.06" y="67.42" width="5.48" height="18.81" transform="translate(53.99 -5.3) rotate(37.52)"/>
+              <rect class="cls-1" x="70.63" y="39.76" width="7.21" height="16.81"/>
+              <rect class="cls-5" x="53.74" y="12.61" width="7.45" height="23.85" transform="translate(82 -32.93) rotate(90)"/>
+              <rect class="cls-1" x="58.59" y="10.02" width="5.28" height="16.32" transform="translate(79.41 -43.06) rotate(90)"/>
+            </svg>`;
+
+            const plantSvg = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 94.1 94.43">
+              <defs><style>.cls-1{fill:lime}.cls-1,.cls-2{stroke:#000;stroke-miterlimit:10}.cls-2{fill:#000073}</style></defs>
+              <path class="cls-1" d="M41.56,59.85s-7.83-17.7-27.06-7.83c8.76-10.07,21.28-11.57,21.28-11.57,0,0-24.74-17.13-31.15,11.23-.26-32.29,30.92-21.69,30.92-21.69,0,0-18.77-23.75-29.73-7.24,6.47-23.32,33.36-2.38,33.36-2.38,0,0,.29-19.86,13.76-19.86-6.8,6.41-4.22,20.03-4.22,20.03,0,0,15.26-21.51,34.21-9.87-20.26-.34-27.91,21.96-27.91,21.96,0,0,15.46-16.98,34.55,2.38-30.13-8.17-29.62,6.13-29.62,6.13,0,0,24.17-13.11,29.62,8.17-29.96-8.34-36.94,10.55-36.94,10.55h-11.06Z"/>
+              <path class="cls-2" d="M37.34,55.2v2.3s-15.06-3.54-19.14-1.15-.35,36.78,24.28,36.78h9.13c24.64,0,28.36-34.38,24.28-36.78s-19.14,1.15-19.14,1.15v-2.3s-19.41,0-19.41,0Z"/>
+            </svg>`;
+
+            window.addEventListener("load", () => {
+                addSvgToCells(bloodSvg, [1, 2], "blood-cell");
+                addSvgToCells(tableSvg, [5, 14, 31, 32, 36], "table-cell");
+                addSvgToCells(chairSvg, [6, 10, 16, 17, 27, 29], "chair-cell");
+                addSvgToCells(shelfSvg, [13, 25, 33], "shelf-cell");
+                addSvgToCells(plantSvg, [30], "plant-cell");
+                restoreBoardState();
+            });
+
+            const groupA = new Set([1, 2, 3, 4, 7, 8, 9, 10, 13, 14]);
+            const groupB = new Set([5, 6, 11, 12, 18]);
+            const groupC = new Set([19, 20, 25, 26, 31, 32]);
+            const groupD = new Set([15, 16, 17, 21, 22, 23, 24, 27, 28, 29, 30, 33, 34, 35, 36]);
+            const redHighlightCells = new Set([5, 13, 14, 25, 30, 31, 32, 33, 36]);
+
+            function getGroup(index) {
+                if (groupA.has(index)) return groupA;
+                if (groupB.has(index)) return groupB;
+                if (groupC.has(index)) return groupC;
+                if (groupD.has(index)) return groupD;
+                return null;
+            }
+
+            function removeHighlights() {
+                document.querySelectorAll(".multi-highlight").forEach(highlight => highlight.remove());
+            }
+
+            function removeObjectHighlights() {
+                document.querySelectorAll(".red-cell-highlight").forEach(highlight => highlight.remove());
+            }
+
+            function addHighlightToCell(index) {
+                const highlight = document.createElement("div");
+
+                highlight.className = "sudoku-highlight multi-highlight";
+                highlight.style.cssText = `
+                    position: absolute;
+                    left: ${((index - 1) % 6) * cellSize}px;
+                    top: ${Math.floor((index - 1) / 6) * cellSize}px;
+                    width: ${cellSize}px;
+                    height: ${cellSize}px;
+                    display: block;
+                    z-index: 3;
+                `;
+
+                sudokuWrapper.appendChild(highlight);
+            }
+
+            function addObjectHighlightToCell(index) {
+                if (!redHighlightCells.has(index)) return;
+
+                const highlight = document.createElement("div");
+
+                highlight.className = "red-cell-highlight";
+                highlight.style.cssText = `
+                    position: absolute;
+                    left: ${((index - 1) % 6) * cellSize}px;
+                    top: ${Math.floor((index - 1) / 6) * cellSize}px;
+                    width: ${cellSize}px;
+                    height: ${cellSize}px;
+                    display: block;
+                `;
+
+                sudokuWrapper.appendChild(highlight);
+            }
+
+            function showHighlightsForCell(index) {
+                const group = getGroup(index);
+
+                removeHighlights();
+                removeObjectHighlights();
+
+                if (!group) return;
+
+                group.forEach(cellIndex => addHighlightToCell(cellIndex));
+                addObjectHighlightToCell(index);
+            }
+
+            sudokuAreas.forEach(area => {
+                area.addEventListener("mouseenter", () => {
+                    const index = Number(area.dataset.index);
+                    showHighlightsForCell(index);
+                });
+
+                area.addEventListener("mouseleave", () => {
+                    removeHighlights();
+                    removeObjectHighlights();
+                });
+            });
+
+            document.addEventListener("mousemove", event => {
+                const rect = sudokuWrapper.getBoundingClientRect();
+                const column = Math.floor((event.clientX - rect.left) / cellSize);
+                const row = Math.floor((event.clientY - rect.top) / cellSize);
+
+                if (
+                    event.clientX < rect.left ||
+                    event.clientX > rect.right ||
+                    event.clientY < rect.top ||
+                    event.clientY > rect.bottom ||
+                    column < 0 ||
+                    column > 5 ||
+                    row < 0 ||
+                    row > 5
+                ) {
+                    removeHighlights();
+                    removeObjectHighlights();
+                    return;
+                }
+
+                showHighlightsForCell(row * 6 + column + 1);
+            });
+
+            sudokuWrapper.addEventListener("mouseleave", () => {
+                removeHighlights();
+                removeObjectHighlights();
+            });
+
+            let activeTool = null;
+            let activeLetter = null;
+            let activeLetterSlot = null;
+            let longPressTimer = null;
+            let longPressFinished = false;
+            let clearLongPressTimer = null;
+            let clearLongPressFinished = false;
+            const moveHistory = [];
+            const saveKey = "mystery4-board-state";
+
+            const toolButtons =
+                document.querySelectorAll(".tool-button");
+
+            const folderCards =
+                document.querySelectorAll(".folder-card");
+
+            function clearActiveButtons() {
+                toolButtons.forEach(button => {
+                    button.classList.remove("active");
+                });
+
+                folderCards.forEach(folder => {
+                    folder.classList.remove("active");
+                });
+            }
+
+            toolButtons.forEach(button => {
+                if (button.dataset.tool === "clear") {
+                    button.addEventListener("pointerdown", () => {
+                        clearLongPressFinished = false;
+
+                        clearLongPressTimer = setTimeout(() => {
+                            clearLongPressFinished = true;
+                            activeTool = null;
+                            activeLetter = null;
+                            activeLetterSlot = null;
+                            clearActiveButtons();
+                            clearBoard();
+                        }, 700);
+                    });
+
+                    button.addEventListener("pointerup", () => {
+                        clearTimeout(clearLongPressTimer);
+                    });
+
+                    button.addEventListener("pointerleave", () => {
+                        clearTimeout(clearLongPressTimer);
+                    });
+
+                    button.addEventListener("pointercancel", () => {
+                        clearTimeout(clearLongPressTimer);
+                    });
+                }
+
+                button.addEventListener("click", () => {
+                    const selectedTool =
+                        button.dataset.tool;
+
+                    if (selectedTool === "clear" && clearLongPressFinished) {
+                        clearLongPressFinished = false;
+                        return;
+                    }
+
+                    clearActiveButtons();
+                    activeLetter = null;
+                    activeLetterSlot = null;
+
+                    if (selectedTool === "undo") {
+                        activeTool = null;
+                        undoLastMove();
+                    } else if (selectedTool === "submit") {
+                        activeTool = null;
+                        checkSolution();
+                    } else if (selectedTool === "x" || selectedTool === "clear") {
+                        activeTool = selectedTool;
+                        button.classList.add("active");
+                    } else {
+                        activeTool = null;
+                    }
+                });
+            });
+
+            folderCards.forEach((folder, slot) => {
+                folder.addEventListener("click", () => {
+                    const folderName =
+                        folder.querySelector(".folder-tab").textContent.trim();
+
+                    const selectedLetter =
+                        folderName.charAt(0).toUpperCase();
+
+                    const isAlreadyActive =
+                        activeTool === "letter" && activeLetter === selectedLetter;
+
+                    clearActiveButtons();
+
+                    if (isAlreadyActive) {
+                        activeTool = null;
+                        activeLetter = null;
+                        activeLetterSlot = null;
+                        return;
+                    }
+
+                    activeTool = "letter";
+                    activeLetter = selectedLetter;
+                    activeLetterSlot = slot;
+                    folder.classList.add("active");
+                });
+            });
+
+            function addXMarker(index) {
+                const xMarker =
+                    document.createElement("div");
+
+                xMarker.className =
+                    "x-marker";
+
+                xMarker.dataset.index =
+                    index;
+
+                xMarker.textContent =
+                    "X";
+
+                xMarker.style.left =
+                    ((index - 1) % 6) * cellSize + "px";
+
+                xMarker.style.top =
+                    Math.floor((index - 1) / 6) * cellSize + "px";
+
+                sudokuWrapper.appendChild(xMarker);
+            }
+
+            function getXMarker(index) {
+                return document.querySelector(`.x-marker[data-index="${index}"]`);
+            }
+
+            function toggleXOnCell(index) {
+                const existingX =
+                    getXMarker(index);
+
+                if (existingX) {
+                    existingX.remove();
+                    moveHistory.push({ action: "remove-x", index: index });
+                    saveBoardState();
+                    return;
+                }
+
+                const removedMarks = [];
+
+                getLetterMarkers(index).forEach(letterMarker => {
+                    removedMarks.push(createLetterMoveFromMarker(letterMarker));
+                    letterMarker.remove();
+                });
+
+                addXMarker(index);
+                moveHistory.push({
+                    action: "add-x",
+                    index: index,
+                    removedMarks: removedMarks
+                });
+                saveBoardState();
+            }
+
+            function addLetterMarker(index, letter, size, slot) {
+                if (redHighlightCells.has(index)) return;
+
+                const letterMarker =
+                    document.createElement("div");
+
+                const column =
+                    (index - 1) % 6;
+
+                const row =
+                    Math.floor((index - 1) / 6);
+
+                letterMarker.className =
+                    "letter-marker " + size;
+
+                letterMarker.dataset.index =
+                    index;
+
+                letterMarker.dataset.letter =
+                    letter;
+
+                letterMarker.dataset.size =
+                    size;
+
+                letterMarker.dataset.slot =
+                    slot;
+
+                letterMarker.textContent =
+                    letter;
+
+                if (size === "small") {
+                    letterMarker.style.left =
+                        column * cellSize + (slot % 3) * 33 + "px";
+
+                    letterMarker.style.top =
+                        row * cellSize + Math.floor(slot / 3) * 33 + "px";
+                } else {
+                    letterMarker.style.left =
+                        column * cellSize + "px";
+
+                    letterMarker.style.top =
+                        row * cellSize + "px";
+                }
+
+                sudokuWrapper.appendChild(letterMarker);
+            }
+
+            function getLetterMarker(index, letter, size) {
+                return document.querySelector(`.letter-marker[data-index="${index}"][data-letter="${letter}"][data-size="${size}"]`);
+            }
+
+            function getLetterMarkers(index) {
+                return document.querySelectorAll(`.letter-marker[data-index="${index}"]`);
+            }
+
+            function getLargeLetterMarker(index) {
+                return document.querySelector(`.letter-marker[data-index="${index}"][data-size="large"]`);
+            }
+
+            function createLetterMoveFromMarker(letterMarker) {
+                return {
+                    type: "letter",
+                    index: Number(letterMarker.dataset.index),
+                    letter: letterMarker.dataset.letter,
+                    size: letterMarker.dataset.size,
+                    slot: Number(letterMarker.dataset.slot)
+                };
+            }
+
+            function getRowColumnIndexes(index) {
+                const row =
+                    Math.floor((index - 1) / 6);
+
+                const column =
+                    (index - 1) % 6;
+
+                const indexes =
+                    new Set();
+
+                for (let i = 0; i < 6; i++) {
+                    indexes.add(row * 6 + i + 1);
+                    indexes.add(i * 6 + column + 1);
+                }
+
+                indexes.delete(index);
+
+                return Array.from(indexes);
+            }
+
+            function addRowColumnXMarkers(index) {
+                const addedXMarks = [];
+
+                getRowColumnIndexes(index).forEach(cellIndex => {
+                    if (getXMarker(cellIndex)) return;
+
+                    const removedMarks = [];
+
+                    getLetterMarkers(cellIndex).forEach(letterMarker => {
+                        removedMarks.push(createLetterMoveFromMarker(letterMarker));
+                        letterMarker.remove();
+                    });
+
+                    addXMarker(cellIndex);
+                    addedXMarks.push({
+                        index: cellIndex,
+                        removedMarks: removedMarks
+                    });
+                });
+
+                return addedXMarks;
+            }
+
+            function saveBoardState() {
+                clearSubmitResult();
+
+                const marks = [];
+
+                document
+                    .querySelectorAll(".x-marker")
+                    .forEach(xMarker => {
+                        marks.push({
+                            type: "x",
+                            index: Number(xMarker.dataset.index)
+                        });
+                    });
+
+                document
+                    .querySelectorAll(".letter-marker")
+                    .forEach(letterMarker => {
+                        marks.push(createLetterMoveFromMarker(letterMarker));
+                    });
+
+                try {
+                    localStorage.setItem(saveKey, JSON.stringify(marks));
+                } catch (error) {
+                    console.warn("Could not save board state.", error);
+                }
+            }
+
+            function clearSubmitResult() {
+                document.getElementById("submit-result").textContent = "";
+            }
+
+            function checkSolution() {
+                const solution = {
+                    1: "B",
+                    9: "V",
+                    17: "C",
+                    24: "E",
+                    26: "D",
+                    34: "A"
+                };
+
+                const largeLetters =
+                    document.querySelectorAll(".letter-marker.large");
+
+                const hasCorrectLetters =
+                    Object.entries(solution).every(([index, letter]) => {
+                        return getLetterMarker(Number(index), letter, "large");
+                    });
+
+                if (hasCorrectLetters && largeLetters.length === Object.keys(solution).length) {
+                    document.getElementById("submit-result").textContent = "Approved";
+                } else {
+                    clearSubmitResult();
+                }
+            }
+
+            function restoreBoardState() {
+                try {
+                    const savedState =
+                        localStorage.getItem(saveKey);
+
+                    if (!savedState) return;
+
+                    JSON.parse(savedState).forEach(mark => {
+                        if (mark.type === "x") {
+                            addXMarker(mark.index);
+                        }
+
+                        if (mark.type === "letter") {
+                            addLetterMarker(mark.index, mark.letter, mark.size, mark.slot);
+                        }
+                    });
+                } catch (error) {
+                    console.warn("Could not restore board state.", error);
+                }
+            }
+
+            function toggleLetterOnCell(index, size) {
+                if (!activeLetter) return;
+                if (redHighlightCells.has(index)) return;
+
+                const existingLetter =
+                    getLetterMarker(index, activeLetter, size);
+
+                if (existingLetter) {
+                    existingLetter.remove();
+                    moveHistory.push({
+                        action: "remove-letter",
+                        index: index,
+                        letter: activeLetter,
+                        size: size,
+                        slot: activeLetterSlot
+                    });
+                    saveBoardState();
+                    return;
+                }
+
+                if (size === "small" && (getXMarker(index) || getLargeLetterMarker(index))) {
+                    return;
+                }
+
+                const removedMarks = [];
+
+                if (size === "large") {
+                    const existingX =
+                        getXMarker(index);
+
+                    if (existingX) {
+                        existingX.remove();
+                        removedMarks.push({ type: "x", index: index });
+                    }
+
+                    getLetterMarkers(index).forEach(letterMarker => {
+                        removedMarks.push(createLetterMoveFromMarker(letterMarker));
+                        letterMarker.remove();
+                    });
+                }
+
+                addLetterMarker(index, activeLetter, size, activeLetterSlot);
+
+                const rowColumnXMarks =
+                    size === "large" ? addRowColumnXMarkers(index) : [];
+
+                moveHistory.push({
+                    action: "add-letter",
+                    index: index,
+                    letter: activeLetter,
+                    size: size,
+                    slot: activeLetterSlot,
+                    removedMarks: removedMarks,
+                    rowColumnXMarks: rowColumnXMarks
+                });
+                saveBoardState();
+            }
+
+            function clearCell(index) {
+                const removedMarks = [];
+                const existingX =
+                    getXMarker(index);
+
+                if (existingX) {
+                    existingX.remove();
+                    removedMarks.push({ type: "x", index: index });
+                }
+
+                document
+                    .querySelectorAll(`.letter-marker[data-index="${index}"]`)
+                    .forEach(letterMarker => {
+                        removedMarks.push({
+                            type: "letter",
+                            index: index,
+                            letter: letterMarker.dataset.letter,
+                            size: letterMarker.dataset.size,
+                            slot: Number(letterMarker.dataset.slot)
+                        });
+
+                        letterMarker.remove();
+                    });
+
+                if (removedMarks.length > 0) {
+                    moveHistory.push({
+                        action: "clear",
+                        marks: removedMarks
+                    });
+                    saveBoardState();
+                }
+            }
+
+            function clearBoard() {
+                const removedMarks = [];
+
+                document
+                    .querySelectorAll(".x-marker")
+                    .forEach(xMarker => {
+                        removedMarks.push({
+                            type: "x",
+                            index: Number(xMarker.dataset.index)
+                        });
+
+                        xMarker.remove();
+                    });
+
+                document
+                    .querySelectorAll(".letter-marker")
+                    .forEach(letterMarker => {
+                        removedMarks.push(createLetterMoveFromMarker(letterMarker));
+                        letterMarker.remove();
+                    });
+
+                if (removedMarks.length > 0) {
+                    moveHistory.push({
+                        action: "clear",
+                        marks: removedMarks
+                    });
+                    saveBoardState();
+                }
+            }
+
+            function undoLastMove() {
+                const lastMove =
+                    moveHistory.pop();
+
+                if (!lastMove) return;
+
+                if (lastMove.action === "add-x") {
+                    const existingX =
+                        getXMarker(lastMove.index);
+
+                    if (existingX) {
+                        existingX.remove();
+                    }
+
+                    restoreMarks(lastMove.removedMarks);
+                }
+
+                if (lastMove.action === "remove-x") {
+                    if (!getXMarker(lastMove.index)) {
+                        addXMarker(lastMove.index);
+                    }
+                }
+
+                if (lastMove.action === "add-letter") {
+                    const existingLetter =
+                        getLetterMarker(lastMove.index, lastMove.letter, lastMove.size);
+
+                    if (existingLetter) {
+                        existingLetter.remove();
+                    }
+
+                    if (lastMove.rowColumnXMarks) {
+                        lastMove.rowColumnXMarks.forEach(xMark => {
+                            const existingX =
+                                getXMarker(xMark.index);
+
+                            if (existingX) {
+                                existingX.remove();
+                            }
+
+                            restoreMarks(xMark.removedMarks);
+                        });
+                    }
+
+                    restoreMarks(lastMove.removedMarks);
+                }
+
+                if (lastMove.action === "remove-letter") {
+                    if (!getLetterMarker(lastMove.index, lastMove.letter, lastMove.size)) {
+                        addLetterMarker(lastMove.index, lastMove.letter, lastMove.size, lastMove.slot);
+                    }
+                }
+
+                if (lastMove.action === "clear") {
+                    restoreMarks(lastMove.marks);
+                }
+
+                saveBoardState();
+            }
+
+            function restoreMarks(marks) {
+                if (!marks) return;
+
+                marks.forEach(mark => {
+                    if (mark.type === "x" && !getXMarker(mark.index)) {
+                        addXMarker(mark.index);
+                    }
+
+                    if (mark.type === "letter" && !getLetterMarker(mark.index, mark.letter, mark.size)) {
+                        addLetterMarker(mark.index, mark.letter, mark.size, mark.slot);
+                    }
+                });
+            }
+
+            sudokuAreas.forEach(area => {
+                area.addEventListener("pointerdown", () => {
+                    longPressFinished = false;
+
+                    if (activeTool !== "letter") return;
+
+                    const index =
+                        Number(area.dataset.index);
+
+                    longPressTimer = setTimeout(() => {
+                        longPressFinished = true;
+                        toggleLetterOnCell(index, "large");
+                    }, 500);
+                });
+
+                area.addEventListener("pointerup", () => {
+                    clearTimeout(longPressTimer);
+                });
+
+                area.addEventListener("pointerleave", () => {
+                    clearTimeout(longPressTimer);
+                });
+
+                area.addEventListener("pointercancel", () => {
+                    clearTimeout(longPressTimer);
+                });
+
+                area.addEventListener("click", () => {
+                    const index =
+                        Number(area.dataset.index);
+
+                    if (longPressFinished) {
+                        longPressFinished = false;
+                        return;
+                    }
+
+                    if (activeTool === "x") {
+                        toggleXOnCell(index);
+                    }
+
+                    if (activeTool === "clear") {
+                        clearCell(index);
+                    }
+
+                    if (activeTool === "letter") {
+                        toggleLetterOnCell(index, "small");
+                    }
+                });
+            });
+        </script>
+    </div>
+
+    <footer>
+        Klara Modzelewska | s36416
+    </footer>
+</body>
+</html>
